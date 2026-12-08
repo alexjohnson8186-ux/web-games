@@ -3,436 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ক্যান্ডি ক্রাশ গ্যালাক্সি - অফলাইন মিনি গেম</title>
-    <!-- Tailwind CSS for modern styling -->
+    <title>VideoEarn BD - ভিডিও দেখে টাকা আয় করুন</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Canvas Confetti for winning celebration -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Bangla supported) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
-            background: linear-gradient(135deg, #1a1c29 0%, #3b1443 100%);
-            color: #ffffff;
-            overflow-x: hidden;
-            user-select: none;
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
         }
-        .candy-grid {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            grid-template-rows: repeat(8, 1fr);
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 8px;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            backdrop-filter: blur(4px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .candy {
-            aspect-ratio: 1;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s, filter 0.2s;
-            box-shadow: inset 0 4px 6px rgba(255, 255, 255, 0.4), 0 4px 6px rgba(0, 0, 0, 0.2);
-            position: relative;
-        }
-        .candy:hover {
-            transform: scale(1.05);
-            filter: brightness(1.1);
-        }
-        .candy.selected {
-            transform: scale(0.9);
-            box-shadow: 0 0 15px #fff, inset 0 0 10px #ff0;
-            border: 2px solid white;
-        }
-        .candy.matched {
-            animation: matchAnim 0.4s ease-out forwards;
-        }
-        @keyframes matchAnim {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.3); background-color: #fff; }
-            100% { transform: scale(0); opacity: 0; }
-        }
-        /* Glassmorphism utility */
-        .glass {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+        .hide { display: none !important; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="bg-gray-50 text-gray-800 antialiased selection:bg-emerald-500 selection:text-white">
 
-    <!-- Header / Navbar -->
-    <header class="w-full py-4 px-6 glass flex justify-between items-center shadow-lg">
-        <div class="flex items-center space-x-3">
-            <span class="text-3xl">🍬</span>
-            <h1 class="text-xl md:text-2xl font-extrabold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-                ক্যান্ডি ক্রাশ গ্যালাক্সি
-            </h1>
-        </div>
-        <div class="flex items-center space-x-4">
-            <button onclick="toggleSound()" id="soundBtn" class="bg-purple-700/50 hover:bg-purple-600 px-3 py-1.5 rounded-full text-sm font-semibold transition border border-purple-400/30">
-                🔊 শব্দ: চালু
-            </button>
-            <button onclick="openModal('rulesModal')" class="bg-pink-600/50 hover:bg-pink-500 px-3 py-1.5 rounded-full text-sm font-semibold transition border border-pink-400/30">
-                নিয়মাবলী 📜
-            </button>
+    <!-- Top Navigation Bar -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-white text-emerald-600 p-2 rounded-full font-bold text-lg w-10 h-10 flex items-center justify-center shadow">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">ভিডিও আর্ন বিডি</h1>
+                    <p class="text-xs text-emerald-100">Watch & Earn Daily</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-700 px-3 py-1 rounded-full text-sm font-semibold flex items-center space-x-1 border border-emerald-500">
+                    <i class="fa-solid fa-wallet text-yellow-300"></i>
+                    <span id="navBalance">৳ 0.00</span>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Main Game Section -->
-    <main class="flex-grow flex flex-col items-center justify-center p-4">
-        
-        <!-- Score & Stats Bar -->
-        <div class="w-full max-w-md grid grid-cols-3 gap-3 mb-4 text-center">
-            <div class="glass p-3 rounded-xl border border-white/10">
-                <p class="text-xs text-gray-300">স্কোর (Score)</p>
-                <p id="score" class="text-xl font-bold text-pink-400">0</p>
-            </div>
-            <div class="glass p-3 rounded-xl border border-white/10">
-                <p class="text-xs text-gray-300">টার্ম / চাল (Moves)</p>
-                <p id="moves" class="text-xl font-bold text-yellow-400">25</p>
-            </div>
-            <div class="glass p-3 rounded-xl border border-white/10">
-                <p class="text-xs text-gray-300">সেরا স্কোর (High)</p>
-                <p id="highScore" class="text-xl font-bold text-green-400">0</p>
-            </div>
-        </div>
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 mb-20">
 
-        <!-- Game Board Container -->
-        <div class="relative">
-            <div id="gameBoard" class="candy-grid w-[340px] h-[340px] md:w-[400px] md:h-[400px]">
-                <!-- Candies will be generated dynamically by JS -->
-            </div>
-
-            <!-- Level Over / Game Over Overlay -->
-            <div id="gameOverOverlay" class="absolute inset-0 bg-black/80 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center hidden z-10 p-6 text-center">
-                <h2 id="overlayTitle" class="text-3xl font-extrabold mb-2 text-pink-400">গেম শেষ! (Game Over)</h2>
-                <p id="overlayMessage" class="text-gray-300 mb-6">আপনার স্কোর: <span id="finalScore" class="text-white font-bold">0</span></p>
-                <button onclick="restartGame()" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform active:scale-95 transition">
-                    আবার খেলুন 🔄
-                </button>
-            </div>
-        </div>
-
-        <!-- Control Actions -->
-        <div class="mt-6 flex space-x-4">
-            <button onclick="restartGame()" class="glass hover:bg-white/10 text-gray-200 px-5 py-2 rounded-xl text-sm font-semibold transition border border-white/20">
-                নতুন খেলা (Restart)
-            </button>
-            <button onclick="shuffleBoard()" class="glass hover:bg-white/10 text-yellow-300 px-5 py-2 rounded-xl text-sm font-semibold transition border border-yellow-400/20">
-                শাফেল করুন 🔀
-            </button>
-        </div>
-    </main>
-
-    <!-- Rules Modal -->
-    <div id="rulesModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="glass max-w-md w-full p-6 rounded-2xl border border-white/20 relative shadow-2xl">
-            <h3 class="text-xl font-bold text-pink-400 mb-3">কিভাবে খেলবেন? (How to Play)</h3>
-            <ul class="list-disc list-inside space-y-2 text-sm text-gray-200 mb-6">
-                <li>পাশাপাশি থাকা দুটি ক্যান্ডি ক্লিক করে তাদের স্থান পরিবর্তন করুন।</li>
-                <li>একই রঙের ৩ বা ততোধিক ক্যান্ডি মিললে তা মুছে যাবে এবং পয়েন্ট পাবেন।</li>
-                <li>২৫টি চালের মধ্যে আপনার সর্বোচ্চ স্কোর করার লক্ষ্য থাকবে!</li>
-                <li>ইন্টারনেট ছাড়াই সম্পূর্ণ অফলাইনে খেলতে পারবেন।</li>
-            </ul>
-            <button onclick="closeModal('rulesModal')" class="w-full bg-purple-600 hover:bg-purple-500 py-2.5 rounded-xl font-semibold transition">
-                বুঝেছি (Got it)
-            </button>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="w-full py-3 text-center text-xs text-gray-400 glass border-t border-white/5">
-        অফলাইন ক্যান্ডি ক্রাশ গেম • তৈরি করা হয়েছে বিনোদনের জন্য ❤️
-    </footer>
-
-    <!-- JavaScript Game Logic -->
-    <script>
-        const width = 8;
-        const candies = ['🍎', '🍋', '🍇', '🍉', '🍊', '🥝'];
-        let board = [];
-        let score = 0;
-        let moves = 25;
-        let highScore = localStorage.getItem('candyHighScore') || 0;
-        let soundEnabled = true;
-        let selectedIndex = null;
-        let isProcessing = false;
-
-        document.getElementById('highScore').innerText = highScore;
-
-        // Web Audio API for Sound Effects
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(type) {
-            if (!soundEnabled) return;
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            if (type === 'pop') {
-                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.1);
-            } else if (type === 'error') {
-                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-                osc.frequency.setValueAtTime(150, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.2);
-            } else if (type === 'win') {
-                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
-                osc.frequency.setValueAtTime(700, audioCtx.currentTime + 0.15);
-                osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.3);
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.5);
-            }
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('soundBtn').innerText = soundEnabled ? "🔊 শব্দ: চালু" : "🔇 শব্দ: বন্ধ";
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            document.getElementById(id).classList.add('flex');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('flex');
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // Initialize Board
-        function createBoard() {
-            const gameBoard = document.getElementById('gameBoard');
-            gameBoard.innerHTML = '';
-            board = [];
-            for (let i = 0; i < width * width; i++) {
-                let randomCandy;
-                // Prevent initial matches on load
-                do {
-                    randomCandy = candies[Math.floor(Math.random() * candies.length)];
-                } while (
-                    (i % width >= 2 && board[i - 1] === randomCandy && board[i - 2] === randomCandy) ||
-                    (i >= width * 2 && board[i - width] === randomCandy && board[i - width * 2] === randomCandy)
-                );
-                board.push(randomCandy);
-            }
-            renderBoard();
-        }
-
-        function renderBoard() {
-            const gameBoard = document.getElementById('gameBoard');
-            gameBoard.innerHTML = '';
-            board.forEach((candy, index) => {
-                const div = document.createElement('div');
-                div.className = 'candy';
-                div.dataset.index = index;
-                div.innerText = candy;
-                div.addEventListener('click', () => handleCandyClick(index));
-                gameBoard.appendChild(div);
-            });
-        }
-
-        function handleCandyClick(index) {
-            if (isProcessing || moves <= 0) return;
-
-            if (selectedIndex === null) {
-                selectedIndex = index;
-                document.querySelector(`[data-index='${index}']`).classList.add('selected');
-            } else if (selectedIndex === index) {
-                document.querySelector(`[data-index='${index}']`).classList.remove('selected');
-                selectedIndex = null;
-            } else {
-                const prevIndex = selectedIndex;
-                document.querySelector(`[data-index='${prevIndex}']`).classList.remove('selected');
-                selectedIndex = null;
-
-                if (isAdjacent(prevIndex, index)) {
-                    swapCandies(prevIndex, index);
-                } else {
-                    playSound('error');
-                    selectedIndex = index;
-                    document.querySelector(`[data-index='${index}']`).classList.add('selected');
-                }
-            }
-        }
-
-        function isAdjacent(i1, i2) {
-            const row1 = Math.floor(i1 / width), col1 = i1 % width;
-            const row2 = Math.floor(i2 / width), col2 = i2 % width;
-            return (Math.abs(row1 - row2) + Math.abs(col1 - col2)) === 1;
-        }
-
-        function swapCandies(i1, i2) {
-            isProcessing = true;
-            // Swap in array
-            let temp = board[i1];
-            board[i1] = board[i2];
-            board[i2] = temp;
-            renderBoard();
-
-            setTimeout(() => {
-                let matches = checkMatches();
-                if (matches.length > 0) {
-                    moves--;
-                    updateStats();
-                    processMatches(matches);
-                } else {
-                    // Swap back if no match
-                    let temp = board[i1];
-                    board[i1] = board[i2];
-                    board[i2] = temp;
-                    renderBoard();
-                    playSound('error');
-                    isProcessing = false;
-                }
-            }, 200);
-        }
-
-        function checkMatches() {
-            let matchedIndices = new Set();
-
-            // Check Rows
-            for (let r = 0; r < width; r++) {
-                for (let c = 0; c < width - 2; c++) {
-                    let idx = r * width + c;
-                    let candy = board[idx];
-                    if (candy && board[idx + 1] === candy && board[idx + 2] === candy) {
-                        matchedIndices.add(idx);
-                        matchedIndices.add(idx + 1);
-                        matchedIndices.add(idx + 2);
-                    }
-                }
-            }
-
-            // Check Columns
-            for (let c = 0; c < width; c++) {
-                for (let r = 0; r < width - 2; r++) {
-                    let idx = r * width + c;
-                    let candy = board[idx];
-                    if (candy && board[idx + width] === candy && board[idx + width * 2] === candy) {
-                        matchedIndices.add(idx);
-                        matchedIndices.add(idx + width);
-                        matchedIndices.add(idx + width * 2);
-                    }
-                }
-            }
-            return Array.from(matchedIndices);
-        }
-
-        function processMatches(matchedIndices) {
-            playSound('pop');
-            matchedIndices.forEach(idx => {
-                const el = document.querySelector(`[data-index='${idx}']`);
-                if (el) el.classList.add('matched');
-            });
-
-            score += matchedIndices.length * 10;
-            updateStats();
-
-            setTimeout(() => {
-                // Remove matched and drop down
-                for (let c = 0; c < width; c++) {
-                    for (let r = width - 1; r >= 0; r--) {
-                        let idx = r * width + c;
-                        if (board[idx] === null || matchedIndices.includes(idx)) {
-                            // Find above
-                            let found = false;
-                            for (let kr = r - 1; kr >= 0; kr--) {
-                                let kidx = kr * width + c;
-                                if (board[kidx] !== null && !matchedIndices.includes(kidx)) {
-                                    board[idx] = board[kidx];
-                                    board[kidx] = null;
-                                    matchedIndices.push(kidx); // mark as matched so it gets refilled next
-                                    found = true;
-                                    break;
-                                }
-                            }
-                            if (!found) {
-                                board[idx] = candies[Math.floor(Math.random() * candies.length)];
-                            }
-                        }
-                    }
-                }
-                renderBoard();
-
-                // Check cascading matches
-                let newMatches = checkMatches();
-                if (newMatches.length > 0) {
-                    processMatches(newMatches);
-                } else {
-                    isProcessing = false;
-                    checkGameOver();
-                }
-            }, 400);
-        }
-
-        function shuffleBoard() {
-            if (isProcessing || moves <= 0) return;
-            for (let i = board.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [board[i], board[j]] = [board[j], board[i]];
-            }
-            renderBoard();
-        }
-
-        function updateStats() {
-            document.getElementById('score').innerText = score;
-            document.getElementById('moves').innerText = moves;
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('candyHighScore', highScore);
-                document.getElementById('highScore').innerText = highScore;
-            }
-        }
-
-        function checkGameOver() {
-            if (moves <= 0) {
-                playSound('win');
-                document.getElementById('finalScore').innerText = score;
-                document.getElementById('gameOverOverlay').classList.remove('hidden');
-                document.getElementById('gameOverOverlay').classList.add('flex');
-                confetti({
-                    particleCount: 120,
-                    spread: 70,
-                    origin: { y: 0.6 }
-                });
-            }
-        }
-
-        function restartGame() {
-            score = 0;
-            moves = 25;
-            isProcessing = false;
-            document.getElementById('gameOverOverlay').classList.remove('flex');
-            document.getElementById('gameOverOverlay').classList.add('hidden');
-            updateStats();
-            createBoard();
-        }
-
-        // Initialize on load
-        window.onload = () => {
-            createBoard();
-        };
-    </script>
-</body>
-</html>
+        <!-- TAB 1: HOME / WATCH VIDEOS -->
+        <section id="tab-home" class="space-y-6">
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10">
+                    <h2 class="text-2xl font-bold mb-2">ভিডিও দেখে প্রতিদিন ৩০০-৫০০ টাকা আয় করুন!</h2>
+                    <p class="text-sm text-emerald-100 mb-4">প্রতিটি ভিডিও সম্পূর্ণ দেখুন এবং সরাসরি বিকাশ বা নগদে পেমেন্ট নিন। কোনো ফি ছাড়াই
